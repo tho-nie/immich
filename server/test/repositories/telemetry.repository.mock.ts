@@ -1,6 +1,6 @@
+import { Mocked, vitest } from 'vitest';
 import { TelemetryRepository } from 'src/repositories/telemetry.repository.js';
 import type { RepositoryInterface } from 'src/types.js';
-import { Mocked, vitest } from 'vitest';
 
 const newMetricGroupMock = () => {
   return {

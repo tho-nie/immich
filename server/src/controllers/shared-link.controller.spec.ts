@@ -1,7 +1,7 @@
+import request from 'supertest';
 import { SharedLinkController } from 'src/controllers/shared-link.controller.js';
 import { Permission, SharedLinkType } from 'src/enum.js';
 import { SharedLinkService } from 'src/services/shared-link.service.js';
-import request from 'supertest';
 import { errorDto } from 'test/medium/responses.js';
 import { factory, newUuid } from 'test/small.factory.js';
 import { ControllerContext, controllerSetup, mockBaseService } from 'test/utils.js';
@@ -45,6 +45,13 @@ describe(SharedLinkController.name, () => {
         .post('/shared-links')
         .send({ expiresAt: null, type: SharedLinkType.Individual, assetIds: [newUuid()] });
       expect(service.create).toHaveBeenCalledWith(undefined, expect.objectContaining({ expiresAt: null }));
+    });
+
+    it('should trim the slug', async () => {
+      await request(ctx.getHttpServer())
+        .post('/shared-links')
+        .send({ slug: '  my-slug  ', type: SharedLinkType.Individual, assetIds: [newUuid()] });
+      expect(service.create).toHaveBeenCalledWith(undefined, expect.objectContaining({ slug: 'my-slug' }));
     });
 
     it('should require an albumId for share type Album', async () => {

@@ -93,14 +93,13 @@ export class JobService extends BaseService {
       }
     } catch (error: Error | any) {
       await this.eventRepository.emit('JobError', { job, error });
+      throw error;
     } finally {
       await this.eventRepository.emit('JobComplete', queueName, job);
     }
   }
 
-  /**
-   * Queue follow up jobs
-   */
+  /** Queue follow up jobs */
   private async onDone(item: JobItem) {
     switch (item.name) {
       case JobName.SidecarCheck: {

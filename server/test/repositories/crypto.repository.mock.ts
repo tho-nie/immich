@@ -1,6 +1,6 @@
+import { Mocked, vitest } from 'vitest';
 import { CryptoRepository } from 'src/repositories/crypto.repository.js';
 import type { RepositoryInterface } from 'src/types.js';
-import { Mocked, vitest } from 'vitest';
 
 export const newCryptoRepositoryMock = (): Mocked<RepositoryInterface<CryptoRepository>> => {
   return {

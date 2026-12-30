@@ -1,7 +1,7 @@
+import request from 'supertest';
 import { SyncController } from 'src/controllers/sync.controller.js';
 import { GlobalExceptionFilter } from 'src/middleware/global-exception.filter.js';
 import { SyncService } from 'src/services/sync.service.js';
-import request from 'supertest';
 import { errorDto } from 'test/medium/responses.js';
 import { ControllerContext, controllerSetup, mockBaseService } from 'test/utils.js';
 
@@ -32,7 +32,7 @@ describe(SyncController.name, () => {
       expect(status).toBe(400);
       expect(body).toEqual(
         errorDto.validationError([
-          { path: ['types', 0], message: expect.stringContaining('Invalid option: expected one of') },
+          { path: ['types', '0'], message: expect.stringContaining('Invalid option: expected one of') },
         ]),
       );
       expect(ctx.authenticate).toHaveBeenCalled();
@@ -59,7 +59,7 @@ describe(SyncController.name, () => {
       expect(status).toBe(400);
       expect(body).toEqual(
         errorDto.validationError([
-          { path: ['types', 0], message: expect.stringContaining('Invalid option: expected one of') },
+          { path: ['types', '0'], message: expect.stringContaining('Invalid option: expected one of') },
         ]),
       );
       expect(ctx.authenticate).toHaveBeenCalled();

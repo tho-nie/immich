@@ -6,6 +6,7 @@ import { Asset } from 'src/database.js';
 import { EventConfig } from 'src/decorators.js';
 import { AuthDto } from 'src/dtos/auth.dto.js';
 import { SystemConfig } from 'src/dtos/config.dto.js';
+import type { MaintenanceStatusResponseDto } from 'src/dtos/maintenance.dto.js';
 import { ImmichWorker, JobStatus, MetadataKey, QueueName, UserAvatarColor, UserStatus } from 'src/enum.js';
 import { ConfigRepository } from 'src/repositories/config.repository.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
@@ -53,6 +54,7 @@ type EventMap = {
   AssetTrash: [{ assetId: string; userId: string }];
   AssetDelete: [{ assetId: string; userId: string }];
   AssetMetadataExtracted: [{ assetId: string; userId: string; source?: JobSource }];
+  AssetOcrExtracted: [{ assetId: string; userId: string }];
 
   // asset bulk events
   AssetTrashAll: [{ assetIds: string[]; userId: string }];
@@ -70,6 +72,10 @@ type EventMap = {
   /** job finishes with error */
   JobError: [JobErrorEvent];
 
+  LibraryCreate: [{ id: string }];
+  LibraryUpdate: [{ id: string }];
+  LibraryDelete: [{ id: string }];
+
   // queue events
   QueueStart: [QueueStartEvent];
 
@@ -83,6 +89,9 @@ type EventMap = {
 
   // stack bulk events
   StackDeleteAll: [{ stackIds: string[]; userId: string }];
+
+  // upload events
+  UploadAbort: [{ key: string; abortTime: string }];
 
   // user events
   UserSignup: [{ notify: boolean; id: string; password?: string }];
@@ -105,6 +114,9 @@ type EventMap = {
 
   // websocket events
   WebsocketConnect: [{ userId: string }];
+
+  MaintenanceStatus: [MaintenanceStatusResponseDto];
+  MaintenanceWebsocketConnect: [{ clientId: string; isAuthenticated: boolean }];
 };
 
 export type AppRestartEvent = {
@@ -130,7 +142,7 @@ type UserEvent = {
   isAdmin: boolean;
   shouldChangePassword: boolean;
   avatarColor: UserAvatarColor | null;
-  oauthId: string;
+  oauthId: string | null;
   storageLabel: string | null;
   quotaSizeInBytes: number | null;
   quotaUsageInBytes: number;

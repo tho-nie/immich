@@ -1,7 +1,7 @@
+import request from 'supertest';
 import { ApiKeyController } from 'src/controllers/api-key.controller.js';
 import { Permission } from 'src/enum.js';
 import { ApiKeyService } from 'src/services/api-key.service.js';
-import request from 'supertest';
 import { factory } from 'test/small.factory.js';
 import { ControllerContext, controllerSetup, mockBaseService } from 'test/utils.js';
 
@@ -17,6 +17,20 @@ describe(ApiKeyController.name, () => {
   beforeEach(() => {
     service.resetAllMocks();
     ctx.reset();
+  });
+
+  describe('POST /api-keys', () => {
+    it('should require at least one permission', async () => {
+      const { status, body } = await request(ctx.getHttpServer())
+        .post('/api-keys')
+        .send({ name: 'key', permissions: [] });
+      expect(status).toBe(400);
+      expect(body).toEqual(
+        factory.responses.validationError([
+          { path: ['permissions'], message: 'Too small: expected array to have >=1 items' },
+        ]),
+      );
+    });
   });
 
   describe('GET /api-keys/:id', () => {

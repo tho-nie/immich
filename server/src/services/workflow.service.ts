@@ -2,8 +2,6 @@ import { WorkflowStepConfig, WorkflowTrigger } from '@immich/plugin-sdk';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { AuthDto } from 'src/dtos/auth.dto.js';
 import {
-  mapWorkflow,
-  mapWorkflowShare,
   WorkflowCreateDto,
   WorkflowGetLogsDto,
   WorkflowLogEntryDto,
@@ -12,9 +10,12 @@ import {
   WorkflowShareResponseDto,
   WorkflowTriggerResponseDto,
   WorkflowUpdateDto,
+  mapWorkflow,
+  mapWorkflowShare,
 } from 'src/dtos/workflow.dto.js';
 import { Permission } from 'src/enum.js';
 import { PluginMethodSearchResponse } from 'src/repositories/plugin.repository.js';
+import { Resource } from 'src/resource-paths.js';
 import { BaseService } from 'src/services/base.service.js';
 import { findOrFail } from 'src/utils/misc.js';
 import { getWorkflowTriggers, isMethodCompatible, resolveMethod } from 'src/utils/workflow.js';
@@ -58,6 +59,8 @@ export class WorkflowService extends BaseService {
       })),
     );
 
+    this.resourceRepository.send({ userIds: [auth.user.id], changed: [Resource.workflows()] });
+
     return mapWorkflow({ ...workflow, steps: [] });
   }
 
@@ -76,6 +79,7 @@ export class WorkflowService extends BaseService {
         pluginMethodId: step.pluginMethod.id,
       })),
     );
+    this.resourceRepository.send({ userIds: [auth.user.id], changed: [Resource.workflow({ id })] });
 
     return mapWorkflow(workflow);
   }
@@ -83,6 +87,7 @@ export class WorkflowService extends BaseService {
   async delete(auth: AuthDto, id: string): Promise<void> {
     await this.requireAccess({ auth, permission: Permission.WorkflowDelete, ids: [id] });
     await this.workflowRepository.delete(id);
+    this.resourceRepository.send({ userIds: [auth.user.id], deleted: [Resource.workflow({ id })] });
   }
 
   async getLogs(auth: AuthDto, id: string, dto: WorkflowGetLogsDto): Promise<WorkflowLogEntryDto[]> {

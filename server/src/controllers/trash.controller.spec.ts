@@ -1,6 +1,6 @@
+import request from 'supertest';
 import { TrashController } from 'src/controllers/trash.controller.js';
 import { TrashService } from 'src/services/trash.service.js';
-import request from 'supertest';
 import { factory } from 'test/small.factory.js';
 import { ControllerContext, controllerSetup, mockBaseService } from 'test/utils.js';
 
@@ -37,7 +37,7 @@ describe(TrashController.name, () => {
         .send({ ids: ['invalid'] });
 
       expect(status).toBe(400);
-      expect(body).toEqual(factory.responses.validationError([{ path: ['ids', 0], message: 'Invalid UUID' }]));
+      expect(body).toEqual(factory.responses.validationError([{ path: ['ids', '0'], message: 'Invalid UUID' }]));
       expect(service.restoreAssets).not.toHaveBeenCalled();
     });
   });
